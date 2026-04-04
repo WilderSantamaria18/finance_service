@@ -1,5 +1,6 @@
 package com.idat.pe.finance_service.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.idat.pe.finance_service.entity.enums.TipoMovimiento;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -8,6 +9,7 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 @Data
 @Builder
@@ -24,4 +26,6 @@ public class MovimientoResponse {
     private String metodoPago;
     private String descripcion;
     private String lugar;
+    private List<String> etiquetas;
+    private Boolean esRecurrente;
 }

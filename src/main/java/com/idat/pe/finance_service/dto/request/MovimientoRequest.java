@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 @Data
 @Builder
@@ -35,8 +36,20 @@ public class MovimientoRequest {
     @NotBlank(message = "La categoría es obligatoria (ej. COMIDA, TRABAJO)")
     private String categoriaNombre;
 
-    // Opcionales
+    // AHORA SON OBLIGATORIOS (Según indicación del usuario)
+    @NotBlank(message = "El método de pago es obligatorio")
     private String metodoPagoNombre;
+    
+    @NotBlank(message = "La descripción es obligatoria")
     private String descripcion;
+    
+    @NotBlank(message = "El lugar es obligatorio")
     private String lugar;
+    
+    @NotNull(message = "Debe enviar al menos una etiqueta (puede ser una lista vacía pero no nula)")
+    private List<String> etiquetas;
+
+    // Opcional: Para indicar si un gasto/ingreso es fijo cada mes
+    @Builder.Default
+    private Boolean esRecurrente = false;
 }

@@ -46,18 +46,20 @@ public class Movimiento {
     @JoinColumn(name = "categoria_id", nullable = false)
     private Categoria categoria; // HU-07: Desglose por categoría (Trabajo, Pasajes, etc)
 
+    // AHORA SON OBLIGATORIOS
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "metodo_pago_id")
-    private MetodoPago metodoPago; // Opcional (Efectivo, Tarjeta, etc)
+    @JoinColumn(name = "metodo_pago_id", nullable = false)
+    private MetodoPago metodoPago; 
 
-    @Column(columnDefinition = "TEXT")
+    @Column(columnDefinition = "TEXT", nullable = false)
     private String descripcion;
 
-    @Column(length = 100)
+    @Column(length = 100, nullable = false)
     private String lugar;
 
     @Column(name = "es_recurrente", columnDefinition = "BOOLEAN DEFAULT FALSE")
-    private Boolean esRecurrente;
+    @Builder.Default
+    private Boolean esRecurrente = false;
 
     @CreationTimestamp
     @Column(name = "fecha_creacion", updatable = false)
