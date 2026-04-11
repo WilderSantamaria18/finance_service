@@ -14,6 +14,8 @@ import com.idat.pe.finance_service.repository.EtiquetaRepository;
 import com.idat.pe.finance_service.repository.MetodoPagoRepository;
 import com.idat.pe.finance_service.repository.MovimientoRepository;
 import com.idat.pe.finance_service.service.FinanzasService;
+import com.idat.pe.finance_service.remote.client.UsuarioClient;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,11 +36,16 @@ public class FinanzasServiceImpl implements FinanzasService {
     private final CategoriaRepository categoriaRepository;
     private final MetodoPagoRepository metodoPagoRepository;
     private final EtiquetaRepository etiquetaRepository;
+    private final UsuarioClient usuarioClient;
+    private final HttpServletRequest httpServletRequest;
 
     @Override
     @Transactional
     public MovimientoResponse registrarMovimiento(Integer usuarioId, MovimientoRequest request) {
         
+        // 0. Validar usuario en auth-service
+        validarUsuarioExterno(usuarioId);
+
         // 1. Buscar Categoria. Si no existe, lanza error
         Categoria categoria = categoriaRepository.findByNombre(request.getCategoriaNombre().toUpperCase())
                 .orElseThrow(() -> new RuntimeException("Categoría no encontrada: " + request.getCategoriaNombre()));
@@ -183,5 +190,18 @@ public class FinanzasServiceImpl implements FinanzasService {
                 .etiquetas(nombresEtiquetas)
                 .esRecurrente(movimiento.getEsRecurrente())
                 .build();
+    }
+
+    private void validarUsuarioExterno(Integer usuarioId) {
+        String authHeader = httpServletRequest.getHeader("Authorization");
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            try {
+                usuarioClient.obtenerUsuario(usuarioId, authHeader);
+            } catch (Exception e) {
+                throw new RuntimeException("Usuario no encontrado o error de comunicación con auth_service");
+            }
+        } else {
+            throw new RuntimeException("Token de autorización no presente");
+        }
     }
 }
